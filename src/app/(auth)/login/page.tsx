@@ -21,13 +21,19 @@ export const metadata = { title: 'Entrar — GEX Academy' }
  * possíveis e uma lista branca de valores bastava. Aqui qualquer rota da
  * aplicação é destino legítimo — uma lista branca de valores não é viável —
  * então validamos a forma (mesma origem), não o valor.
+ *
+ * Mesma origem não basta: o parser resolve "." e ".." DEPOIS de decidir a
+ * origem, e "/.//evil.com" sai como o caminho "//evil.com" — que, devolvido
+ * sozinho, é protocol-relative e aponta para fora. Por isso o resultado também
+ * é conferido.
  */
 export function destinoInterno(bruto: string | undefined): string {
   if (!bruto) return '/'
   try {
     const base = 'https://gex.invalid'
     const url = new URL(bruto, base)
-    return url.origin === base ? `${url.pathname}${url.search}${url.hash}` : '/'
+    if (url.origin !== base || url.pathname.startsWith('//')) return '/'
+    return `${url.pathname}${url.search}${url.hash}`
   } catch {
     return '/'
   }

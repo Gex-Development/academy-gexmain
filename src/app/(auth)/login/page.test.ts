@@ -24,6 +24,9 @@ describe('destinoInterno', () => {
     ['//evil.com', 'protocol-relative: mesmo esquema, host externo'],
     ['/\\evil.com', 'barra invertida logo após a barra: WHATWG normaliza para //evil.com'],
     ['/\t/evil.com', 'tab entre as barras: WHATWG descarta caracteres de controle na normalização'],
+    ['/.//evil.com', 'o parser descarta o "." e devolve o caminho //evil.com'],
+    ['/a/..//evil.com', 'o parser resolve o ".." e devolve o caminho //evil.com'],
+    ['/%2e//evil.com', 'ponto codificado: mesma normalização'],
   ])('rejeita %j (%s) e cai em /', (bruto) => {
     expect(destinoInterno(bruto)).toBe('/')
   })
